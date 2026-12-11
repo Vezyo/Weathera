@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weathera">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F3EE">
+<meta name="color-scheme" content="light">
+<title>Weathera</title>
+<link rel="apple-touch-icon" id="ico">
+<style>
+:root{--bg:#F6F3EE;--card:#FFFDF9;--text:#1B1B1B;--muted:#6F6F6F;--line:#E4DFD6;--green:#2F5D46;--terra:#C2694B;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(100px + env(safe-area-inset-bottom,0px))}
+h1{font-size:34px;font-weight:800;margin:6px 0 16px;letter-spacing:-.5px}
+h2{font-size:21px;margin:0}
+.card{background:var(--card);border-radius:22px;box-shadow:0 3px 10px rgba(0,0,0,.06);margin-bottom:16px}
+.wx{display:flex;align-items:center;gap:12px;padding:16px;width:100%;text-align:left}
+.wx .big{font-size:42px}.sep{width:1px;align-self:stretch;background:var(--line)}
+.wx .c{flex:1;min-width:0}.city{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t{font-size:26px;font-weight:800}.m{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}
+.th{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#F1ECE3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}
+.th img{width:100%;height:100%;object-fit:contain;background:#FBF9F5}
+.th i{width:12px;height:12px;border-radius:50%;border:1px solid #9998;margin-top:6px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.harm{display:flex;gap:14px;align-items:center}.sw{display:flex}.sw b{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);margin-left:-12px}.sw b:first-child{margin-left:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:20px;font-weight:700;font-size:17px;margin-bottom:12px}
+.pri{background:var(--green);color:#fff}.out{border:1.5px solid var(--terra);color:var(--terra);background:var(--card)}
+.btn:disabled{opacity:.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:12px;color:#8C8C8C}
+nav button.on{color:var(--green);font-weight:600}nav svg{width:26px;height:26px;fill:currentColor}
+.hd{display:flex;justify-content:space-between;align-items:center}.hd h1{margin-right:8px}
+.add{background:var(--green);color:#fff;border-radius:16px;padding:11px 16px;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px}.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.dots{display:flex;justify-content:space-between;margin-bottom:14px}
+.dot{width:36px;height:36px;border-radius:50%;border:2px solid transparent;display:flex;align-items:center;justify-content:center}.dot.on{border-color:var(--green)}
+.dot b{width:26px;height:26px;border-radius:50%;border:1px solid #BBB8;display:block;overflow:hidden}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.it{position:relative;overflow:hidden;margin:0}.it .th{aspect-ratio:auto;height:190px;border-radius:0;font-size:56px}.it .i{padding:12px}.it b{display:block;font-size:15px}
+.x{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#fffd;font-size:18px;line-height:28px;text-align:center}
+.fav{display:flex;gap:12px;align-items:center;padding:14px 44px 14px 14px;position:relative}.fav .row{flex:1.15}.fav .th{font-size:20px}.fav .r{flex:1}
+.fav .h{position:absolute;top:12px;right:14px;font-size:24px;color:var(--terra)}
+.empty{text-align:center;padding:36px 14px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin:10px 0}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(30px + env(safe-area-inset-bottom,0px))}
+.sheet>div{max-width:520px;margin:0 auto}
+input[type=text],textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;color:var(--text)}
+label{display:block;font-weight:700;margin:14px 0 8px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.photo{height:220px;border-radius:20px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:44px;overflow:hidden;margin-bottom:10px}.photo img{width:100%;height:100%;object-fit:contain}
+.li{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-weight:600}.li small{display:block;color:var(--muted);font-weight:400}
+.err{background:#FBE9E5;color:#A33A25;border-radius:14px;padding:12px;margin-bottom:16px;font-size:14px}
+.link{color:var(--green);font-weight:600;text-decoration:underline;display:block;margin:18px auto 0;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div>
+<button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Aujourd’hui</button>
+<button data-tab="dressing"><svg viewBox="0 0 24 24"><path d="M8.5 3 2 6.5l2.2 4 2.3-1V21h11V9.5l2.3 1 2.2-4L15.5 3c-.5 1.6-1.9 2.5-3.500 2.500S9 4.600 8.500 3z"/></svg>Dressing</button>
+<button data-tab="favoris"><svg viewBox="0 0 24 24"><path d="M12 21s-8.500-5.300-8.500-11.300C3.500 6.600 5.800 4.500 8.500 4.500c1.500 0 2.800.7 3.500 1.900.7-1.200 2-1.900 3.500-1.900 2.700 0 5 2.100 5 5.200C20.500 15.700 12 21 12 21z"/></svg>Favoris</button>
+</div></nav>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={noir:['Noir','#111111',1],blanc:['Blanc','#FFFFFF',1],beige:['Beige','#D8C7AB',1],marine:['Bleu marine','#1B2A4A',1],bleu:['Bleu','#4F78B8',0],gris:['Gris','#8A8A8A',1],marron:['Marron','#8B5A33',0],vert:['Vert','#3E7A52',0],rouge:['Rouge','#C4473A',0]};
+const ORDER=['marine','noir','blanc','beige','bleu','gris','marron','vert','rouge'];
+const CATS=['Haut','Bas','Manteau','Chaussures','Accessoire'];
+const EMO={Haut:'👕',Bas:'👖',Manteau:'🧥',Chaussures:'👟',Accessoire:'🧣'};
+const WI={clear:'☀️',partly:'⛅',cloudy:'☁️',fog:'🌫️',rain:'🌧️',snow:'❄️',storm:'⛈️'};
+const SEED=[['Chemise oxford bleue','Haut','bleu',2],['Pull marine','Haut','marine',3],['T-shirt blanc','Haut','blanc',1],['Pull gris','Haut','gris',3],['Jean brut','Bas','marine',2],['Pantalon noir','Bas','noir',2],['Pantalon crème','Bas','beige',2],['Short beige','Bas','beige',1],['Trench beige','Manteau','beige',2],['Manteau noir','Manteau','noir',3],['Baskets blanches','Chaussures','blanc',2],['Bottines noires','Chaussures','noir',3],['Écharpe grise','Accessoire','gris',3]].map((a,i)=>({id:'s'+i,name:a[0],category:a[1],color:a[2],warmth:a[3]}));
+const KEY='weathera.v1';
+let S={items:SEED,favs:[],place:{name:'Paris',latitude:48.8566,longitude:2.3522,sub:'France'}};
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);S={...S,...d}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Stockage plein : supprime des photos ou des vêtements.')}}
+let tab='today',filt={cat:null,col:null},wx=null,wxErr=false,loading=false,outfit=null,sheet=null,draft=null,cityRes=[],cityQ='';
+
+/* Couleurs */
+const GOOD=['bleu-beige','bleu-marron','bleu-blanc','vert-beige','vert-marron','vert-blanc','rouge-marine','rouge-noir','rouge-blanc','marron-beige','marron-blanc','marron-marine'];
+function pair(a,b){if(a===b)return 1;const na=C[a][2],nb=C[b][2];if(na&&nb)return(a==='marine'&&b==='noir')||(a==='noir'&&b==='marine')?0:2;return GOOD.includes(a+'-'+b)||GOOD.includes(b+'-'+a)?2:(na||nb)?1:0}
+function hscore(l){let s=0;for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)s+=pair(l[i],l[j]);return s}
+function htext(l){const u=[...new Set(l)],n=u.map(c=>C[c][0].toLowerCase());let t=n.length>1?n.slice(0,-1).join(', ')+' et '+n[n.length-1]:n[0]||'';t=t.charAt(0).toUpperCase()+t.slice(1);
+const br=u.filter(c=>!C[c][2]).length,dk=u.filter(c=>c==='noir'||c==='marine').length,lt=u.filter(c=>c==='blanc'||c==='beige').length;
+const m=u.length===1?'monochrome et élégant.':br===0&&dk&&lt?'contraste doux et lumineux.':br===0?'palette neutre et intemporelle.':br===1?'une touche de couleur bien équilibrée.':'associations de couleurs harmonieuses.';return t+' : '+m}
+
+/* Tenue */
+const needCoat=w=>w.feels<17||w.rain>=50||w.wind>=30||['rain','snow','storm'].includes(w.cond);
+function tip(w,coat){if(w.cond==='snow'||w.feels<=3)return'Il fait très froid : couvre-toi bien et garde les extrémités au chaud.';if(w.cond==='storm')return'Orage prévu : privilégie des chaussures fermées et un manteau imperméable.';if(w.cond==='rain'||w.rain>=60)return'Pluie probable : pense au parapluie et aux chaussures fermées.';if(w.wind>=30)return coat?coat.name+' conseillé pour le vent frais.':'Vent soutenu : ajoute une couche coupe-vent.';if(w.feels>=26)return'Forte chaleur : matières légères et couleurs claires recommandées.';if(coat)return coat.name+' conseillé pour les températures fraîches.';return'Température agréable : une tenue légère suffit.'}
+function best(pool,cols,wt,rnd){let b=null,bs=-1e9;for(const it of pool){const s=cols.reduce((a,c)=>a+hscore([c,it.color]),0)-Math.abs(it.warmth-wt)*2+Math.random()*rnd;if(s>bs){bs=s;b=it}}return b}
+function gen(){if(!wx)return null;const w=wx,by=c=>S.items.filter(i=>i.category===c),wt=w.feels>=22?1:w.feels>=14?2:3,cols=[],pk=[];
+const add=i=>{if(i){pk.push(i);cols.push(i.color)}};add(best(by('Haut'),[],wt,3));add(best(by('Bas'),cols,wt,1.5));let coat=null;
+if(needCoat(w)){coat=best(by('Manteau'),cols,w.feels<8?3:2,1.5);add(coat)}add(best(by('Chaussures'),cols,w.cond==='rain'?3:2,1.5));if(w.feels<6)add(best(by('Accessoire'),cols,3,1.5));
+if(!pk.length)return null;const OR=['Manteau','Haut','Bas','Chaussures','Accessoire'];pk.sort((a,b)=>OR.indexOf(a.category)-OR.indexOf(b.category));
+return{ids:pk.map(p=>p.id),harm:htext(pk.map(p=>p.color)),tip:tip(w,coat)}}
+const okey=ids=>[...ids].sort().join('|');
+
+/* Météo (Open-Meteo, gratuit, sans clé) */
+function mapCode(c){if(c===0)return['clear','Ensoleillé'];if(c<=2)return['partly','Peu nuageux'];if(c===3)return['cloudy','Nuageux'];if(c===45||c===48)return['fog','Brouillard'];if(c>=51&&c<=67)return['rain','Pluie'];if(c>=71&&c<=77||c===85||c===86)return['snow','Neige'];if(c>=80&&c<=82)return['rain','Averses'];if(c>=95)return['storm','Orage'];return['cloudy','Nuageux']}
+async function loadWx(){loading=true;wxErr=false;render();const p=S.place;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=precipitation_probability_max&timezone=auto&forecast_days=1`);if(!r.ok)throw 0;const d=await r.json(),c=d.current,[cond,label]=mapCode(c.weather_code);
+wx={city:p.name,temp:Math.round(c.temperature_2m),feels:Math.round(c.apparent_temperature),wind:Math.round(c.wind_speed_10m),rain:Math.round(d.daily?.precipitation_probability_max?.[0]??0),cond,label};outfit=gen()}catch(e){wxErr=true}loading=false;render()}
+async function searchCity(q){if(q.trim().length<2){cityRes=[];return renderSheet()}try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=6&language=fr&format=json`);const d=await r.json();cityRes=(d.results||[]).map(x=>({name:x.name,latitude:x.latitude,longitude:x.longitude,sub:[x.admin1,x.country].filter(Boolean).join(', ')}))}catch(e){cityRes=[]}renderSheet()}
+function myPos(){if(!navigator.geolocation)return alert('Géolocalisation indisponible.');navigator.geolocation.getCurrentPosition(async p=>{let name='Ma position',sub='';try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&localityLanguage=fr`);const d=await r.json();name=d.city||d.locality||name;sub=d.countryName||''}catch(e){}
+S.place={name,sub,latitude:p.coords.latitude,longitude:p.coords.longitude};save();closeSheet();loadWx()},()=>alert('Position refusée. Autorise-la dans les réglages ou choisis une ville.'),{timeout:10000})}
+
+/* Vues */
+const thumb=i=>i.photo?`<div class="th"><img src="${esc(i.photo)}" alt=""></div>`:`<div class="th">${EMO[i.category]}<i style="background:${C[i.color][1]}"></i></div>`;
+const byId=id=>S.items.find(i=>i.id===id);
+function vToday(){const its=outfit?outfit.ids.map(byId).filter(Boolean):[];const fav=outfit&&S.favs.find(f=>okey(f.ids)===okey(outfit.ids));
+let h=`<h1>Aujourd’hui</h1><button class="card wx" data-act="city"><span class="big">${wx?WI[wx.cond]:'☁️'}</span><span class="sep"></span><span class="c"><span class="city">${esc(S.place.name)}${S.place.sub?', '+esc(S.place.sub.split(', ').pop()):''} ⌄</span>`;
+h+=wx?`<span class="t">${wx.temp}°C</span> <span class="m">${esc(wx.label)} • Ressenti ${wx.feels}°C</span>`:`<span class="m">${loading?'Chargement…':'—'}</span>`;
+h+=`</span>${wx?`<span class="m" style="text-align:center">🌧️<br>${wx.rain}%</span>`:''}</button>`;
+if(wxErr)h+=`<div class="err" data-act="retry">Impossible de récupérer la météo (connexion ?). Touche pour réessayer.</div>`;
+h+=`<div class="card" style="padding:18px"><h2>Tenue du jour</h2>`;
+if(its.length){h+=`<div class="row" style="margin-top:14px">${its.map(thumb).join('')}</div><hr><div class="harm"><div class="sw">${its.slice(0,3).map(i=>`<b style="background:${C[i.color][1]}"></b>`).join('')}</div><div><b>Harmonie des couleurs</b><div class="m" style="font-size:14px">${esc(outfit.harm)}</div></div></div><hr><div>🍃 ${esc(outfit.tip)}</div>`}
+else h+=`<p class="m" style="margin:14px 0 0">${wx?'Ajoute des vêtements dans ton dressing pour obtenir une tenue.':'Chargement de la météo…'}</p>`;
+h+=`</div><button class="btn pri" data-act="new" ${wx?'':'disabled'}>✨ Nouvelle tenue</button><button class="btn out" data-act="fav" ${outfit?'':'disabled'}>${fav?'♥ Retirer des favoris':'♡ Enregistrer en favoris'}</button>`;return h}
+function vDressing(){const l=S.items.filter(i=>(!filt.cat||i.category===filt.cat)&&(!filt.col||i.color===filt.col));
+let h=`<div class="hd"><h1>Dressing</h1><button class="add" data-act="add">+ Vêtement</button></div><div class="chips">${[null,...CATS].map(c=>`<button class="chip ${filt.cat===c?'on':''}" data-cat="${c||''}">${c||'Tous'}</button>`).join('')}</div>`;
+h+=`<div class="dots"><button class="dot ${filt.col?'':'on'}" data-col=""><b style="background:linear-gradient(90deg,#1B2A4A 50%,#D8C7AB 50%)"></b></button>${ORDER.map(c=>`<button class="dot ${filt.col===c?'on':''}" data-col="${c}"><b style="background:${C[c][1]}"></b></button>`).join('')}</div>`;
+h+=l.length?`<div class="grid">${l.map(i=>`<div class="card it">${thumb(i)}<button class="x" data-del="${i.id}" aria-label="Supprimer">×</button><div class="i"><b>${esc(i.name)}</b><span class="m">${i.category}</span><div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px"><span style="width:12px;height:12px;border-radius:50%;border:1px solid #BBB8;background:${C[i.color][1]}"></span>${C[i.color][0]}</div></div></div>`).join('')}</div>`:`<p class="empty">Aucun vêtement ici. Touche « + Vêtement » pour en ajouter.</p>`;
+return h+`<button class="link" data-act="backup">Sauvegarder / restaurer mon dressing</button>`}
+function vFavs(){let h='<h1>Favoris</h1>';h+=S.favs.map(f=>{const its=f.ids.map(byId).filter(Boolean);return`<div class="card fav"><div class="row">${its.length?its.map(thumb).join(''):'<span class="m">Vêtements supprimés</span>'}</div><div class="r"><b style="font-size:15px">Harmonie des couleurs</b><div class="m" style="margin-top:8px">${WI[f.cond]} ${f.temp}°C • ${esc(f.label)} — ${esc(f.city)}</div></div><button class="h" data-unfav="${f.id}" aria-label="Retirer">♥</button></div>`}).join('');
+if(!S.favs.length)h+=`<div class="card empty"><div style="font-size:40px">♡</div><b>Aucune tenue enregistrée<br>en favoris pour le moment.</b>Ajoutez une tenue à vos favoris<br>depuis l’écran d’accueil.</div>`;return h}
+function render(){$('#app').innerHTML=tab==='today'?vToday():tab==='dressing'?vDressing():vFavs();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))}
+
+/* Feuilles (ajout, ville, sauvegarde) */
+function sheetHTML(){if(sheet==='add'){const d=draft;return`<div><div class="hd"><h2>Nouveau vêtement</h2><button data-act="close" style="font-size:28px">×</button></div><div style="margin-top:14px" class="photo">${d.photo?`<img src="${esc(d.photo)}" alt="">`:'🖼️'}</div><button class="btn out" style="color:var(--green);border-color:var(--green)" data-act="pick">📷 Ajouter une photo</button>
+<label>Nom</label><input type="text" id="nm" value="${esc(d.name)}" placeholder="Ex. Chemise oxford bleue"><label>Catégorie</label><div class="wrap">${CATS.map(c=>`<button class="chip ${d.category===c?'on':''}" data-dc="${c}">${c}</button>`).join('')}</div>
+<label>Couleur : ${C[d.color][0]}</label><div class="wrap">${ORDER.map(c=>`<button class="dot ${d.color===c?'on':''}" data-dcol="${c}"><b style="background:${C[c][1]}"></b></button>`).join('')}</div>
+<label>Chaleur</label><div class="wrap">${[[1,'Léger'],[2,'Moyen'],[3,'Chaud']].map(w=>`<button class="chip ${d.warmth===w[0]?'on':''}" data-dw="${w[0]}">${w[1]}</button>`).join('')}</div><button class="btn pri" style="margin-top:22px" data-act="saveitem">Ajouter au dressing</button></div>`}
+if(sheet==='city')return`<div><div class="hd"><h2>Choisir une ville</h2><button data-act="close" style="font-size:28px">×</button></div><input type="text" id="cq" style="margin-top:12px" placeholder="Rechercher une ville…" value="${esc(cityQ)}" autocomplete="off"><button class="li" style="color:var(--green)" data-act="pos">📍 Utiliser ma position</button>${cityRes.map((p,i)=>`<button class="li" data-city="${i}">${esc(p.name)}<small>${esc(p.sub||'')}</small></button>`).join('')}</div>`;
+return`<div><div class="hd"><h2>Sauvegarde</h2><button data-act="close" style="font-size:28px">×</button></div><p class="m">Tes données sont gardées sur ce téléphone. Copie ce texte et garde-le (notes, message à toi-même) pour restaurer ton dressing si besoin.</p><textarea id="bk" rows="8">${esc(JSON.stringify({items:S.items,favs:S.favs}))}</textarea><button class="btn pri" style="margin-top:12px" data-act="copy">Copier la sauvegarde</button><button class="btn out" data-act="restore">Restaurer depuis le texte ci-dessus</button></div>`}
+function renderSheet(){let el=$('#sh');if(!sheet){el&&el.remove();return}if(!el){el=document.createElement('div');el.id='sh';el.className='sheet';document.body.appendChild(el)}const f=document.activeElement&&document.activeElement.id;el.innerHTML=sheetHTML();if(f==='cq'){const q=$('#cq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+function closeSheet(){sheet=null;renderSheet();render()}
+function resize(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* Événements */
+document.addEventListener('click',async e=>{
+const t=e.target.closest('button,[data-act]');
+if(!t)return;
+const d=t.dataset;
+if(d.tab){tab=d.tab;render();window.scrollTo(0,0);return}
+if(d.cat!==undefined){filt.cat=d.cat||null;render();return}
+if(d.col!==undefined){filt.col=d.col||null;render();return}
+if(d.del){const i=byId(d.del);if(i&&confirm('Supprimer « '+i.name+' » ?')){S.items=S.items.filter(x=>x.id!==d.del);save();render()}return}
+if(d.unfav){S.favs=S.favs.filter(f=>f.id!==d.unfav);save();render();return}
+if(d.dc){draft.category=d.dc;renderSheet();return}
+if(d.dcol){draft.color=d.dcol;renderSheet();return}
+if(d.dw){draft.warmth=+d.dw;renderSheet();return}
+if(d.city!==undefined){S.place=cityRes[+d.city];save();closeSheet();loadWx();return}
+switch(d.act){
+case'city':sheet='city';cityRes=[];cityQ='';renderSheet();break;
+case'retry':loadWx();break;
+case'new':outfit=gen();render();break;
+case'fav':
+if(!outfit)break;
+{const f=S.favs.find(f=>okey(f.ids)===okey(outfit.ids));if(f)S.favs=S.favs.filter(x=>x!==f);else S.favs.unshift({id:'f'+Date.now(),ids:outfit.ids,temp:wx.temp,cond:wx.cond,label:wx.label,city:wx.city});save();render()}break;
+case'add':draft={name:'',category:'Haut',color:'noir',warmth:2,photo:''};sheet='add';renderSheet();break;
+case'backup':sheet='backup';renderSheet();break;
+case'close':closeSheet();break;
+case'pos':myPos();break;
+case'pick':$('#file').click();break;
+case'saveitem':
+{const n=$('#nm').value.trim();if(!n){alert('Donne un nom à ce vêtement.');break}S.items.unshift({id:'u'+Date.now(),name:n,category:draft.category,color:draft.color,warmth:draft.warmth,photo:draft.photo||undefined});save();closeSheet()}break;
+case'copy':
+{const v=$('#bk').value;try{await navigator.clipboard.writeText(v);alert('Sauvegarde copiée.')}catch(x){$('#bk').select();alert('Sélectionne le texte puis copie-le manuellement.')}}break;
+case'restore':
+{try{const o=JSON.parse($('#bk').value);if(!Array.isArray(o.items))throw 0;if(confirm('Remplacer ton dressing actuel par cette sauvegarde ?')){S.items=o.items;S.favs=o.favs||[];save();outfit=gen();closeSheet()}}catch(x){alert('Texte de sauvegarde invalide.')}}break;
+}
+});
+document.addEventListener('input',e=>{if(e.target.id==='nm')draft.name=e.target.value;if(e.target.id==='cq'){cityQ=e.target.value;clearTimeout(window._t);window._t=setTimeout(()=>searchCity(cityQ),350)}});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const n=$('#nm');if(n)draft.name=n.value;draft.photo=await resize(f);renderSheet()});
+
+/* Icône écran d'accueil */
+(()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#2F5D46';x.fillRect(0,0,180,180);x.fillStyle='#F6F3EE';x.beginPath();x.arc(90,90,32,0,7);x.fill();x.strokeStyle='#F6F3EE';x.lineWidth=7;x.lineCap='round';for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.moveTo(90+Math.cos(a)*48,90+Math.sin(a)*48);x.lineTo(90+Math.cos(a)*64,90+Math.sin(a)*64);x.stroke()}$('#ico').href=c.toDataURL('image/png')})();
+render();loadWx();
+</script>
+</body>
+</html>
